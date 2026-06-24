@@ -1,0 +1,2291 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MUSA — El Ecosistema Phygital Definitivo para Museos</title>
+    <meta name="description" content="MUSA es el ecosistema de robótica, IA y recorridos 360° que transforma la experiencia cultural. Diseñado para museos que buscan innovar.">
+    <meta name="keywords" content="MUSA, museo digital, robot museo, recorrido 360, inteligencia artificial museos">
+    <meta name="author" content="MUSA">
+
+    <!-- Tailwind CSS v3 CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0a0f1e',
+                            800: '#0f172a',
+                            700: '#1a2540',
+                        },
+                        electric: {
+                            400: '#60a5fa',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                        }
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 3s ease-in-out infinite',
+                        'gradient-x': 'gradientX 8s ease infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.4' },
+                            '50%': { opacity: '0.8' },
+                        },
+                        gradientX: {
+                            '0%, 100%': { backgroundPosition: '0% 50%' },
+                            '50%': { backgroundPosition: '100% 50%' },
+                        },
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+
+    <!-- Three.js Import Map -->
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://unpkg.com/three@0.164.0/build/three.module.js",
+            "three/addons/": "https://unpkg.com/three@0.164.0/examples/jsm/"
+        }
+    }
+    </script>
+
+    <style>
+        * {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0a0f1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #3b82f6;
+            border-radius: 3px;
+        }
+
+        /* Scroll-driven reveal animations (modern browsers) */
+        @media (prefers-reduced-motion: no-preference) {
+            @supports ((animation-timeline: view()) and (animation-range: entry)) {
+                @keyframes revealUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(60px);
+                    }
+                }
+
+                .scroll-reveal {
+                    animation: revealUp auto linear backwards;
+                    animation-timeline: view();
+                    animation-range: entry 0% entry 40%;
+                }
+            }
+        }
+
+        /* Ambient glow effects */
+        .glow-blue {
+            box-shadow: 0 0 60px rgba(59, 130, 246, 0.15), 0 0 120px rgba(59, 130, 246, 0.05);
+        }
+
+        .glow-blue-hover:hover {
+            box-shadow: 0 0 40px rgba(59, 130, 246, 0.25), 0 0 80px rgba(59, 130, 246, 0.1);
+        }
+
+        /* Gradient text */
+        .text-gradient {
+            background: linear-gradient(135deg, #ffffff 0%, #60a5fa 50%, #3b82f6 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* Hero grid background */
+        .hero-grid {
+            background-image:
+                linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
+            background-size: 60px 60px;
+        }
+
+        /* Radial glow for hero */
+        .hero-radial {
+            background: radial-gradient(ellipse 80% 60% at 50% 40%, rgba(59, 130, 246, 0.08) 0%, transparent 70%);
+        }
+
+        /* Card glass */
+        .card-glass {
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.8) 0%, rgba(10, 15, 30, 0.9) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.1);
+            backdrop-filter: blur(12px);
+        }
+
+        .card-glass:hover {
+            border-color: rgba(59, 130, 246, 0.3);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(10, 15, 30, 0.95) 100%);
+        }
+
+        /* Pricing card featured */
+        .pricing-featured {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.12) 0%, rgba(10, 15, 30, 0.95) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+        }
+
+        /* Line separator gradient */
+        .line-gradient {
+            height: 1px;
+            background: linear-gradient(90deg, transparent 0%, rgba(59, 130, 246, 0.3) 50%, transparent 100%);
+        }
+
+        /* Video placeholder animated border */
+        .video-container {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.05) 0%, rgba(10, 15, 30, 0.8) 100%);
+        }
+
+        .video-container::before {
+            content: '';
+            position: absolute;
+            inset: -1px;
+            border-radius: 1.5rem;
+            padding: 1px;
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.3), transparent 40%, transparent 60%, rgba(59, 130, 246, 0.2));
+            mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            mask-composite: exclude;
+            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+            -webkit-mask-composite: xor;
+            pointer-events: none;
+        }
+
+        /* Smooth nav transition */
+        .nav-scrolled {
+            border-bottom: 1px solid rgba(59, 130, 246, 0.1);
+        }
+
+        /* 3D Gallery Canvas */
+        #gallery-canvas-container { position: absolute; inset: 0; width: 100%; height: 100%; }
+        #gallery-canvas-container canvas { display: block; width: 100%; height: 100%; border-radius: 1.5rem; }
+
+        /* Gallery Fullscreen Mode */
+        #gallery-fullscreen {
+            position: fixed; inset: 0; z-index: 9999;
+            background: #050510;
+            display: none; flex-direction: column;
+        }
+        #gallery-fullscreen.active { display: flex; }
+        #gallery-fullscreen canvas { border-radius: 0 !important; }
+
+        /* Artwork Modal */
+        #artwork-modal {
+            position: fixed; inset: 0; z-index: 10000;
+            display: flex; align-items: center; justify-content: center;
+            background: rgba(5, 5, 16, 0.85);
+            backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+            opacity: 0; visibility: hidden; pointer-events: none;
+            transition: opacity 0.4s ease, visibility 0.4s ease;
+        }
+        #artwork-modal.active { opacity: 1; visibility: visible; pointer-events: auto; }
+        .modal-inner {
+            background: linear-gradient(135deg, rgba(15,23,42,0.95), rgba(10,15,30,0.98));
+            border: 1px solid rgba(59,130,246,0.2); border-radius: 1.25rem;
+            padding: 2.5rem; max-width: 420px; width: 90%;
+            transform: translateY(20px) scale(0.95);
+            transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+        }
+        #artwork-modal.active .modal-inner { transform: translateY(0) scale(1); }
+    </style>
+</head>
+
+<body class="bg-[#0a0f1e] text-white antialiased overflow-x-hidden">
+
+    <!-- ============================================ -->
+    <!-- HEADER — Floating Navigation                 -->
+    <!-- ============================================ -->
+    <header id="main-header" class="fixed top-0 left-0 right-0 z-50 transition-all duration-500">
+        <div class="mx-auto max-w-7xl px-6 lg:px-8">
+            <nav class="flex items-center justify-between h-20">
+                <!-- Logo -->
+                <a href="#" class="flex items-center gap-3 group" id="logo-link">
+                    <div class="w-8 h-8 rounded-lg bg-blue-500/20 border border-blue-500/30 flex items-center justify-center group-hover:bg-blue-500/30 transition-all duration-300">
+                        <i data-lucide="bot" class="w-4 h-4 text-blue-400" stroke-width="1.5"></i>
+                    </div>
+                    <span class="text-lg font-semibold tracking-tight">
+                        MUSA
+                    </span>
+                </a>
+
+                <!-- Navigation Links (Desktop) -->
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#ecosistema" class="text-sm text-white/60 hover:text-white transition-colors duration-300" id="nav-ecosistema">El Ecosistema</a>
+                    <a href="#hardware" class="text-sm text-white/60 hover:text-white transition-colors duration-300" id="nav-hardware">Hardware</a>
+                    <a href="#vision360" class="text-sm text-white/60 hover:text-white transition-colors duration-300" id="nav-vision360">Vision 360</a>
+                    <a href="#precios" class="text-sm text-white/60 hover:text-white transition-colors duration-300" id="nav-precios">Precios</a>
+                </div>
+
+                <!-- CTA Button -->
+                <div class="flex items-center gap-4">
+                    <a href="#contacto" id="cta-demo-header"
+                       class="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-blue-500 hover:bg-blue-600 text-white text-sm font-medium rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25">
+                        <i data-lucide="calendar" class="w-4 h-4" stroke-width="1.5"></i>
+                        Agendar Demo
+                    </a>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-menu-btn" class="md:hidden p-2 text-white/60 hover:text-white transition-colors" aria-label="Menu">
+                        <i data-lucide="menu" class="w-5 h-5" stroke-width="1.5"></i>
+                    </button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 z-40 bg-[#0a0f1e]/95 backdrop-blur-xl hidden flex-col items-center justify-center gap-8">
+        <a href="#ecosistema" class="text-2xl text-white/70 hover:text-white transition-colors mobile-link">El Ecosistema</a>
+        <a href="#hardware" class="text-2xl text-white/70 hover:text-white transition-colors mobile-link">Hardware</a>
+        <a href="#vision360" class="text-2xl text-white/70 hover:text-white transition-colors mobile-link">Vision 360</a>
+        <a href="#precios" class="text-2xl text-white/70 hover:text-white transition-colors mobile-link">Precios</a>
+        <a href="#contacto" class="mt-4 px-8 py-3 bg-blue-500 text-white rounded-full text-lg font-medium mobile-link">Agendar Demo</a>
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- HERO SECTION                                 -->
+    <!-- ============================================ -->
+    <section id="hero" class="relative min-h-screen flex flex-col items-center justify-center hero-grid overflow-hidden">
+        <!-- Ambient Radial Glow -->
+        <div class="absolute inset-0 hero-radial pointer-events-none"></div>
+
+        <!-- Floating Orbs (decorative) -->
+        <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-float pointer-events-none"></div>
+        <div class="absolute bottom-1/4 right-1/4 w-80 h-80 bg-blue-600/5 rounded-full blur-3xl animate-float pointer-events-none" style="animation-delay: -3s;"></div>
+
+        <!-- Content -->
+        <div class="relative z-10 max-w-5xl mx-auto px-6 text-center pt-32 pb-16">
+            <!-- Badge -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 mb-8">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+                <span class="text-xs text-blue-400 font-medium tracking-wider uppercase">Robótica + IA + Inmersion 360</span>
+            </div>
+
+            <!-- Heading -->
+            <h1 class="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-extrabold tracking-tight leading-[0.95] mb-8">
+                <span class="block text-white">Revoluciona</span>
+                <span class="block text-white">tu Museo.</span>
+                <span class="block text-gradient mt-2">El Ecosistema</span>
+                <span class="block text-gradient">Phygital Definitivo.</span>
+            </h1>
+
+            <!-- Subtitle -->
+            <p class="max-w-2xl mx-auto text-lg sm:text-xl text-white/50 font-light leading-relaxed mb-12">
+                Inteligencia Artificial, Robótica y Recorridos 360° unidos para transformar la experiencia cultural.
+            </p>
+
+            <!-- CTA Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                <a href="#ecosistema" id="cta-discover"
+                   class="group inline-flex items-center gap-3 px-8 py-4 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-full transition-all duration-300 hover:shadow-xl hover:shadow-blue-500/25 hover:scale-105">
+                    Descubrir MUSA
+                    <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" stroke-width="1.5"></i>
+                </a>
+                <button onclick="document.getElementById('btn-enter-fullscreen').click();" id="cta-demo-360"
+                   class="inline-flex items-center gap-3 px-8 py-4 border border-white/20 hover:border-white/40 text-white font-medium rounded-full transition-all duration-300 hover:bg-white/5 cursor-pointer">
+                    <i data-lucide="rotate-3d" class="w-5 h-5" stroke-width="1.5"></i>
+                    Ver Demo 360
+                </button>
+            </div>
+        </div>
+
+        <!-- Video / 3D Container -->
+        <div class="relative z-10 max-w-5xl w-full mx-auto px-6 pb-20">
+            <div class="video-container relative w-full aspect-video rounded-3xl overflow-hidden" id="hero-gallery-wrapper">
+                <div id="gallery-canvas-container"></div>
+                <!-- Fullscreen CTA overlay -->
+                <div class="absolute inset-0 z-10 flex items-center justify-center pointer-events-none">
+                    <button id="btn-enter-fullscreen" class="pointer-events-auto group flex flex-col items-center gap-4 p-8 rounded-3xl bg-black/20 hover:bg-black/10 backdrop-blur-sm transition-all duration-500 cursor-pointer border border-white/5 hover:border-white/10">
+                        <div class="w-20 h-20 rounded-2xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
+                            <i data-lucide="maximize" class="w-8 h-8 text-blue-400" stroke-width="1.5"></i>
+                        </div>
+                        <span class="text-sm font-medium tracking-wide text-white/80">Explorar en Pantalla Completa</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Scroll indicator -->
+        <div class="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 text-white/20">
+            <span class="text-xs tracking-widest uppercase">Scroll</span>
+            <i data-lucide="chevron-down" class="w-4 h-4 animate-bounce" stroke-width="1.5"></i>
+        </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- VALUE PROPOSITION — 3 Layers Grid            -->
+    <!-- ============================================ -->
+    <section id="ecosistema" class="relative py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <!-- Section Header -->
+            <div class="scroll-reveal max-w-3xl mx-auto text-center mb-20">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 mb-6">
+                    <span class="text-xs text-blue-400 font-medium tracking-wider uppercase">El Ecosistema MUSA</span>
+                </div>
+                <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6">
+                    Tres capas.<br>
+                    <span class="text-gradient">Un ecosistema sin limites.</span>
+                </h2>
+                <p class="text-lg text-white/40 font-light leading-relaxed">
+                    Cada componente de MUSA está diseñado para operar de forma independiente o como parte de una plataforma unificada que potencia la experiencia cultural.
+                </p>
+            </div>
+
+            <!-- Cards Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+
+                <!-- Card 1: Guardiana Digital -->
+                <div class="scroll-reveal card-glass rounded-2xl p-8 lg:p-10 transition-all duration-500 hover:scale-[1.02] glow-blue-hover group" id="card-hardware">
+                    <div class="w-14 h-14 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-8 group-hover:bg-blue-500/20 transition-all duration-300">
+                        <i data-lucide="cpu" class="w-7 h-7 text-blue-400" stroke-width="1.5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold tracking-tight mb-3">Guardiana Digital</h3>
+                    <p class="text-sm text-blue-400/80 font-medium uppercase tracking-wider mb-4">Hardware</p>
+                    <p class="text-white/40 font-light leading-relaxed mb-8">
+                        Interacción robótica en tiempo real impulsada por IA y visión por computadora. Un asistente fisico que guía, informa y cautiva a cada visitante.
+                    </p>
+                    <div class="line-gradient mb-6"></div>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Vision por computadora integrada
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Navegacion autonoma del espacio
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Narración multimodal con IA
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Card 2: Gemelo Digital -->
+                <div class="scroll-reveal card-glass rounded-2xl p-8 lg:p-10 transition-all duration-500 hover:scale-[1.02] glow-blue-hover group" id="card-vision360" style="animation-delay: 100ms;">
+                    <div class="w-14 h-14 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-8 group-hover:bg-blue-500/20 transition-all duration-300">
+                        <i data-lucide="globe" class="w-7 h-7 text-blue-400" stroke-width="1.5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold tracking-tight mb-3">Gemelo Digital</h3>
+                    <p class="text-sm text-blue-400/80 font-medium uppercase tracking-wider mb-4">Visor 360</p>
+                    <p class="text-white/40 font-light leading-relaxed mb-8">
+                        Expande tus fronteras con recorridos inmersivos en la web. Cada sala, cada obra, accesible desde cualquier dispositivo en el mundo.
+                    </p>
+                    <div class="line-gradient mb-6"></div>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Recorridos web 360 interactivos
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Hotspots con información enriquecida
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Compatible con VR y dispositivos móviles
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Card 3: Analítica Inteligente -->
+                <div class="scroll-reveal card-glass rounded-2xl p-8 lg:p-10 transition-all duration-500 hover:scale-[1.02] glow-blue-hover group" id="card-analytics" style="animation-delay: 200ms;">
+                    <div class="w-14 h-14 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-8 group-hover:bg-blue-500/20 transition-all duration-300">
+                        <i data-lucide="bar-chart-3" class="w-7 h-7 text-blue-400" stroke-width="1.5"></i>
+                    </div>
+                    <h3 class="text-xl font-bold tracking-tight mb-3">Analítica Inteligente</h3>
+                    <p class="text-sm text-blue-400/80 font-medium uppercase tracking-wider mb-4">Business Intelligence</p>
+                    <p class="text-white/40 font-light leading-relaxed mb-8">
+                        Datos de comportamiento, mapas de calor y retención de visitantes. Decisiones basadas en evidencia, no en intuición.
+                    </p>
+                    <div class="line-gradient mb-6"></div>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Mapas de calor de tráfico en sala
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Métricas de retención y engagement
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/50">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Reportes ejecutivos automatizados
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- HARDWARE SECTION — Detailed Feature          -->
+    <!-- ============================================ -->
+    <section id="hardware" class="relative py-32 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-blue-500/[0.02] to-transparent pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="scroll-reveal grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Left: Content -->
+                <div>
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 mb-6">
+                        <span class="text-xs text-blue-400 font-medium tracking-wider uppercase">Hardware Propietario</span>
+                    </div>
+                    <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
+                        Diseñada para<br>
+                        <span class="text-gradient">impresionar.</span>
+                    </h2>
+                    <p class="text-lg text-white/40 font-light leading-relaxed mb-10">
+                        La Guardiana Digital MUSA combina ingeniería de precisión con inteligencia artificial de vanguardia. Cada interacción es una experiencia memorable.
+                    </p>
+
+                    <!-- Feature List -->
+                    <div class="space-y-6">
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i data-lucide="eye" class="w-5 h-5 text-blue-400" stroke-width="1.5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Vision por Computadora</h4>
+                                <p class="text-sm text-white/40 font-light">Detección de visitantes y reconocimiento de obras en tiempo real con Nicla Vision.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i data-lucide="audio-lines" class="w-5 h-5 text-blue-400" stroke-width="1.5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Narración Multimodal</h4>
+                                <p class="text-sm text-white/40 font-light">Síntesis de voz premium con entonación natural y contenido contextual generado por IA.</p>
+                            </div>
+                        </div>
+                        <div class="flex items-start gap-4">
+                            <div class="w-10 h-10 rounded-lg bg-blue-500/10 border border-blue-500/20 flex items-center justify-center flex-shrink-0 mt-0.5">
+                                <i data-lucide="shield-check" class="w-5 h-5 text-blue-400" stroke-width="1.5"></i>
+                            </div>
+                            <div>
+                                <h4 class="font-semibold mb-1">Operación Autónoma</h4>
+                                <p class="text-sm text-white/40 font-light">Funcionamiento 24/7 con monitoreo remoto y actualizaciones OTA.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Image placeholder -->
+                <div class="relative">
+                    <div class="relative aspect-square rounded-3xl bg-gradient-to-br from-blue-500/5 to-transparent border border-blue-500/10 flex items-center justify-center overflow-hidden">
+                        <div class="absolute inset-0 bg-gradient-to-tr from-blue-500/5 via-transparent to-blue-600/5"></div>
+                        <div id="robot-canvas-container" class="absolute inset-0 z-10 w-full h-full"></div>
+                        <!-- Decorative rings -->
+                        <div class="absolute inset-8 rounded-full border border-blue-500/5 animate-pulse pointer-events-none"></div>
+                        <div class="absolute inset-16 rounded-full border border-blue-500/5 animate-pulse pointer-events-none" style="animation-delay: 1s;"></div>
+                        <div class="absolute inset-24 rounded-full border border-blue-500/5 animate-pulse pointer-events-none" style="animation-delay: 2s;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- VISION 360 SECTION                           -->
+    <!-- ============================================ -->
+    <section id="vision360" class="relative py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="scroll-reveal grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- Left: Visual -->
+                <div class="relative order-2 lg:order-1">
+                    <div class="relative aspect-[4/3] rounded-3xl border border-blue-500/10 overflow-hidden bg-gradient-to-br from-blue-500/5 to-transparent">
+                        <!-- Stylized 360 Preview -->
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <div class="relative">
+                                <!-- Animated rings -->
+                                <div class="absolute -inset-12 rounded-full border border-blue-500/10 animate-pulse"></div>
+                                <div class="absolute -inset-20 rounded-full border border-blue-500/5 animate-pulse" style="animation-delay: 1s;"></div>
+                                <div class="absolute -inset-28 rounded-full border border-blue-500/[0.03] animate-pulse" style="animation-delay: 2s;"></div>
+                                <div class="flex flex-col items-center gap-4">
+                                    <div class="w-20 h-20 rounded-2xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                                        <i data-lucide="rotate-3d" class="w-10 h-10 text-blue-400/60" stroke-width="1"></i>
+                                    </div>
+                                    <span class="text-sm text-white/30 font-light">Recorrido Virtual 360</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Grid overlay -->
+                        <div class="absolute inset-0 opacity-20" style="background-image: linear-gradient(rgba(59,130,246,0.08) 1px, transparent 1px), linear-gradient(90deg, rgba(59,130,246,0.08) 1px, transparent 1px); background-size: 40px 40px;"></div>
+                        <!-- CTA Button -->
+                        <button onclick="document.getElementById('btn-enter-fullscreen').click(); document.getElementById('hero').scrollIntoView({behavior:'smooth'});" class="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 inline-flex items-center gap-2 px-6 py-3 bg-blue-500/90 hover:bg-blue-600 rounded-full text-sm font-medium text-white transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25 hover:scale-105">
+                            <i data-lucide="maximize" class="w-4 h-4" stroke-width="1.5"></i>
+                            Explorar Galeria 360
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right: Content -->
+                <div class="order-1 lg:order-2">
+                    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 mb-6">
+                        <span class="text-xs text-blue-400 font-medium tracking-wider uppercase">Gemelo Digital</span>
+                    </div>
+                    <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
+                        Tu museo, sin<br>
+                        <span class="text-gradient">fronteras.</span>
+                    </h2>
+                    <p class="text-lg text-white/40 font-light leading-relaxed mb-10">
+                        Recorridos inmersivos de 360 grados accesibles desde cualquier navegador. Amplía tu audiencia global sin construir una sola pared más.
+                    </p>
+
+                    <!-- Stats -->
+                    <div class="grid grid-cols-3 gap-6 mb-10">
+                        <div>
+                            <div class="text-3xl font-bold text-blue-400 mb-1">8K</div>
+                            <div class="text-xs text-white/40 font-light">Resolución de captura</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold text-blue-400 mb-1">60fps</div>
+                            <div class="text-xs text-white/40 font-light">Navegación fluida</div>
+                        </div>
+                        <div>
+                            <div class="text-3xl font-bold text-blue-400 mb-1">99.9%</div>
+                            <div class="text-xs text-white/40 font-light">Uptime garantizado</div>
+                        </div>
+                    </div>
+
+                    <a href="#precios" class="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 font-medium transition-colors duration-300 group">
+                        Explorar planes con Vision 360
+                        <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" stroke-width="1.5"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- METRICS BAR                                  -->
+    <!-- ============================================ -->
+    <section class="relative py-20 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-r from-transparent via-blue-500/[0.03] to-transparent pointer-events-none"></div>
+        <div class="scroll-reveal max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+                <div>
+                    <div class="text-4xl sm:text-5xl font-bold text-white mb-2">+340%</div>
+                    <div class="text-sm text-white/40 font-light">Aumento en engagement</div>
+                </div>
+                <div>
+                    <div class="text-4xl sm:text-5xl font-bold text-white mb-2">12x</div>
+                    <div class="text-sm text-white/40 font-light">Alcance de audiencia</div>
+                </div>
+                <div>
+                    <div class="text-4xl sm:text-5xl font-bold text-white mb-2">98%</div>
+                    <div class="text-sm text-white/40 font-light">Satisfacción visitante</div>
+                </div>
+                <div>
+                    <div class="text-4xl sm:text-5xl font-bold text-white mb-2">-45%</div>
+                    <div class="text-sm text-white/40 font-light">Costos operativos</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- PRICING SECTION                              -->
+    <!-- ============================================ -->
+    <section id="precios" class="relative py-32 overflow-hidden">
+        <div class="absolute inset-0 bg-gradient-to-b from-transparent via-blue-500/[0.02] to-transparent pointer-events-none"></div>
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+
+            <!-- Section Header -->
+            <div class="scroll-reveal max-w-3xl mx-auto text-center mb-20">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-blue-500/20 bg-blue-500/5 mb-6">
+                    <span class="text-xs text-blue-400 font-medium tracking-wider uppercase">Planes y Precios</span>
+                </div>
+                <h2 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight mb-6">
+                    Un modelo adaptado a la<br>
+                    <span class="text-gradient">dimensión de tu institución.</span>
+                </h2>
+                <p class="text-lg text-white/40 font-light leading-relaxed">
+                    Desde galerías independientes hasta grandes museos nacionales. Cada plan incluye soporte dedicado y actualizaciones continuas.
+                </p>
+            </div>
+
+            <!-- Pricing Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 items-start">
+
+                <!-- Plan 1: Digital -->
+                <div class="scroll-reveal card-glass rounded-2xl p-8 lg:p-10 transition-all duration-500 hover:scale-[1.02] group" id="pricing-digital">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold tracking-tight mb-2">Digital Plan</h3>
+                        <p class="text-sm text-white/40 font-light">Presencia digital inmersiva</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-4xl font-bold text-white">Desde</span>
+                        </div>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span class="text-5xl font-extrabold text-white">$499</span>
+                            <span class="text-white/40 font-light text-sm">/mes</span>
+                        </div>
+                    </div>
+
+                    <div class="line-gradient mb-8"></div>
+
+                    <ul class="space-y-4 mb-10">
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Recorrido Web 360 interactivo
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Hosting dedicado y CDN global
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Hasta 10 salas digitalizadas
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Analíticas básicas de visitas
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Soporte por email
+                        </li>
+                    </ul>
+
+                    <a href="#contacto" id="cta-digital"
+                       class="block w-full text-center py-3.5 border border-white/20 hover:border-blue-400/50 rounded-full text-sm font-medium transition-all duration-300 hover:bg-blue-500/5">
+                        Comenzar
+                    </a>
+                </div>
+
+                <!-- Plan 2: Phygital (Featured) -->
+                <div class="scroll-reveal pricing-featured rounded-2xl p-8 lg:p-10 transition-all duration-500 hover:scale-[1.02] relative glow-blue group" id="pricing-phygital" style="animation-delay: 100ms;">
+                    <!-- Recommended badge -->
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2">
+                        <span class="px-4 py-1.5 bg-blue-500 text-white text-xs font-semibold rounded-full tracking-wide uppercase">Recomendado</span>
+                    </div>
+
+                    <div class="mb-8 mt-2">
+                        <h3 class="text-xl font-bold tracking-tight mb-2">Phygital Plan</h3>
+                        <p class="text-sm text-blue-400/70 font-light">Experiencia física + digital completa</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-4xl font-bold text-white">Desde</span>
+                        </div>
+                        <div class="flex items-baseline gap-1 mt-1">
+                            <span class="text-5xl font-extrabold text-blue-400">$2,499</span>
+                            <span class="text-white/40 font-light text-sm">/mes</span>
+                        </div>
+                    </div>
+
+                    <div class="line-gradient mb-8"></div>
+
+                    <ul class="space-y-4 mb-10">
+                        <li class="flex items-center gap-3 text-sm text-white/70">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            1 Robot MUSA (Hardware incluido)
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/70">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Ecosistema Web 360 completo
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/70">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Dashboard de analíticas avanzadas
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/70">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Hasta 25 salas digitalizadas
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/70">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Mantenimiento y actualizaciones OTA
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/70">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Soporte prioritario 24/7
+                        </li>
+                    </ul>
+
+                    <a href="#contacto" id="cta-phygital"
+                       class="block w-full text-center py-3.5 bg-blue-500 hover:bg-blue-600 rounded-full text-sm font-semibold transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25">
+                        Agendar Demo
+                    </a>
+                </div>
+
+                <!-- Plan 3: Enterprise -->
+                <div class="scroll-reveal card-glass rounded-2xl p-8 lg:p-10 transition-all duration-500 hover:scale-[1.02] group" id="pricing-enterprise" style="animation-delay: 200ms;">
+                    <div class="mb-8">
+                        <h3 class="text-xl font-bold tracking-tight mb-2">Enterprise</h3>
+                        <p class="text-sm text-white/40 font-light">Solución integral a escala</p>
+                    </div>
+
+                    <div class="mb-8">
+                        <div class="flex items-baseline gap-1">
+                            <span class="text-5xl font-extrabold text-white">Custom</span>
+                        </div>
+                        <div class="mt-1">
+                            <span class="text-white/40 font-light text-sm">Cotización personalizada</span>
+                        </div>
+                    </div>
+
+                    <div class="line-gradient mb-8"></div>
+
+                    <ul class="space-y-4 mb-10">
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Flota de robots MUSA
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Recorridos 360 ilimitados
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Integración Merch físico y digital
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            API de datos e integraciones
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            Gerente de cuenta dedicado
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-white/60">
+                            <i data-lucide="check" class="w-4 h-4 text-blue-400 flex-shrink-0" stroke-width="1.5"></i>
+                            SLA garantizado 99.99%
+                        </li>
+                    </ul>
+
+                    <a href="#contacto" id="cta-enterprise"
+                       class="block w-full text-center py-3.5 border border-white/20 hover:border-blue-400/50 rounded-full text-sm font-medium transition-all duration-300 hover:bg-blue-500/5">
+                        Contactar Ventas
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- ============================================ -->
+    <!-- FOOTER — Contact + Legal                     -->
+    <!-- ============================================ -->
+    <footer id="contacto" class="relative pt-32 pb-12 overflow-hidden">
+        <!-- Top gradient line -->
+        <div class="absolute top-0 left-0 right-0 line-gradient"></div>
+
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+
+            <!-- CTA Section (Direct Email) -->
+            <div class="scroll-reveal max-w-2xl mx-auto text-center mb-20">
+                <h2 class="text-4xl sm:text-5xl font-extrabold tracking-tight mb-6">
+                    Únete a la vanguardia<br>
+                    <span class="text-gradient">cultural.</span>
+                </h2>
+                <p class="text-lg text-white/40 font-light leading-relaxed mb-10">
+                    ¿Listo para transformar la experiencia de tu museo? Escríbenos directamente y un especialista te contactará a la brevedad.
+                </p>
+                
+                <a href="mailto:novamindsmusa@gmail.com?subject=Interesado%20en%20MUSA" class="inline-flex items-center gap-3 px-8 py-4 bg-blue-500 hover:bg-blue-600 text-white font-semibold rounded-full transition-all duration-300 hover:shadow-lg hover:shadow-blue-500/25 group">
+                    <i data-lucide="mail" class="w-5 h-5 group-hover:scale-110 transition-transform duration-300" stroke-width="1.5"></i>
+                    novamindsmusa@gmail.com
+                </a>
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="line-gradient mb-8"></div>
+            <div class="flex flex-col md:flex-row items-center justify-between gap-6 text-sm text-white/30 font-light">
+                <div class="flex items-center gap-3">
+                    <div class="w-6 h-6 rounded-md bg-blue-500/20 border border-blue-500/30 flex items-center justify-center">
+                        <i data-lucide="bot" class="w-3 h-3 text-blue-400" stroke-width="1.5"></i>
+                    </div>
+                    <span>MUSA</span>
+                </div>
+                <div class="flex items-center gap-6">
+                    <a href="#" class="hover:text-white/50 transition-colors duration-300">Privacidad</a>
+                    <a href="#" class="hover:text-white/50 transition-colors duration-300">Términos</a>
+                    <a href="#" class="hover:text-white/50 transition-colors duration-300">Contacto</a>
+                </div>
+                <p>&copy; 2027 MUSA. Todos los derechos reservados.</p>
+            </div>
+        </div>
+    </footer>
+
+
+    <!-- ============================================ -->
+    <!-- SCRIPTS                                      -->
+    <!-- ============================================ -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ——— Header scroll behavior ———
+        const header = document.getElementById('main-header');
+        let lastScrollY = 0;
+
+        window.addEventListener('scroll', () => {
+            const currentScrollY = window.scrollY;
+
+            if (currentScrollY > 80) {
+                header.style.background = 'rgba(10, 15, 30, 0.85)';
+                header.style.backdropFilter = 'blur(20px)';
+                header.style.webkitBackdropFilter = 'blur(20px)';
+                header.classList.add('nav-scrolled');
+            } else {
+                header.style.background = 'transparent';
+                header.style.backdropFilter = 'none';
+                header.style.webkitBackdropFilter = 'none';
+                header.classList.remove('nav-scrolled');
+            }
+
+            lastScrollY = currentScrollY;
+        }, { passive: true });
+
+        // ——— Mobile menu ———
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        let menuOpen = false;
+
+        mobileMenuBtn.addEventListener('click', () => {
+            menuOpen = !menuOpen;
+            if (menuOpen) {
+                mobileMenu.classList.remove('hidden');
+                mobileMenu.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            } else {
+                mobileMenu.classList.add('hidden');
+                mobileMenu.classList.remove('flex');
+                document.body.style.overflow = '';
+            }
+        });
+
+        document.querySelectorAll('.mobile-link').forEach(link => {
+            link.addEventListener('click', () => {
+                menuOpen = false;
+                mobileMenu.classList.add('hidden');
+                mobileMenu.classList.remove('flex');
+                document.body.style.overflow = '';
+            });
+        });
+
+        // ——— Scroll reveal fallback (IntersectionObserver) ———
+        if (!CSS.supports('(animation-timeline: view()) and (animation-range: entry)')) {
+            const revealElements = document.querySelectorAll('.scroll-reveal');
+
+            // Set initial state
+            revealElements.forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(60px)';
+                el.style.transition = 'opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1)';
+            });
+
+            const revealObserver = new IntersectionObserver(
+                (entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.style.opacity = '1';
+                            entry.target.style.transform = 'translateY(0)';
+                            revealObserver.unobserve(entry.target);
+                        }
+                    });
+                },
+                { threshold: 0.1, rootMargin: '0px 0px -60px 0px' }
+            );
+
+            revealElements.forEach(el => revealObserver.observe(el));
+        }
+
+        // La lógica del formulario ahora se maneja vía iframe nativo para evitar bloqueos CORS.
+
+        // ——— Active nav link highlight ———
+        const sections = document.querySelectorAll('section[id]');
+        const navLinks = document.querySelectorAll('nav a[href^="#"]');
+
+        const sectionObserver = new IntersectionObserver(
+            (entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        navLinks.forEach(link => {
+                            link.classList.toggle(
+                                'text-white',
+                                link.getAttribute('href') === '#' + entry.target.id
+                            );
+                            link.classList.toggle(
+                                'text-white/60',
+                                link.getAttribute('href') !== '#' + entry.target.id
+                            );
+                        });
+                    }
+                });
+            },
+            { threshold: 0.3 }
+        );
+
+        sections.forEach(section => sectionObserver.observe(section));
+    </script>
+
+
+    <!-- ============================================ -->
+    <!-- GALLERY FULLSCREEN OVERLAY                   -->
+    <!-- ============================================ -->
+    <div id="gallery-fullscreen">
+        <!-- Top Bar -->
+        <div class="absolute top-0 left-0 right-0 z-10 px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-2 px-4 py-2 bg-blue-500/10 border border-blue-500/20 rounded-full backdrop-blur-md">
+                <span class="w-1.5 h-1.5 rounded-full bg-blue-400 animate-pulse"></span>
+                <span class="text-xs text-blue-400 font-medium tracking-wider uppercase">Modo 360</span>
+            </div>
+            <button id="btn-exit-fullscreen" class="flex items-center gap-2 px-4 py-2 bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-full text-sm text-white/70 hover:text-white transition-all duration-300 backdrop-blur-md">
+                <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+                Cerrar
+            </button>
+        </div>
+        <!-- Fullscreen canvas target -->
+        <div id="gallery-fullscreen-target" class="w-full h-full"></div>
+        <!-- Bottom CTA -->
+        <div class="absolute bottom-0 left-0 right-0 z-10 px-4 sm:px-6 pb-6">
+            <div class="max-w-2xl mx-auto">
+                <a href="#precios" id="cta-boletos-fs" class="group flex items-center justify-between gap-4 px-6 py-4 bg-gradient-to-r from-blue-600/90 to-blue-500/90 hover:from-blue-600 hover:to-blue-500 border border-blue-400/20 rounded-2xl backdrop-blur-md transition-all duration-300 hover:scale-[1.02] hover:shadow-xl hover:shadow-blue-500/20">
+                    <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-white/10 flex items-center justify-center flex-shrink-0">
+                            <i data-lucide="bot" class="w-5 h-5 text-white" stroke-width="1.5"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm sm:text-base font-semibold text-white leading-tight">Vive la experiencia real con el robot MUSA</p>
+                            <p class="text-xs text-white/60 font-light mt-0.5">Compra tus boletos para el museo fisico</p>
+                        </div>
+                    </div>
+                    <i data-lucide="arrow-right" class="w-5 h-5 text-white/70 group-hover:translate-x-1 transition-transform duration-300 flex-shrink-0" stroke-width="1.5"></i>
+                </a>
+            </div>
+        </div>
+        <!-- Instructions -->
+        <div id="fs-instructions" class="absolute bottom-28 left-1/2 -translate-x-1/2 z-10 transition-opacity duration-1000">
+            <div class="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md border border-white/10 rounded-full w-max max-w-[90vw]">
+                <span class="text-xs text-white/60 whitespace-nowrap">Arrastra para mirar</span>
+                <span class="text-white/20 hidden sm:inline">|</span>
+                <span class="text-xs text-white/60 hidden sm:inline whitespace-nowrap">WASD para caminar</span>
+                <span class="text-white/20">|</span>
+                <span class="text-xs text-white/60 whitespace-nowrap">Clic en obra para info</span>
+            </div>
+        </div>
+        <!-- Mobile Joystick (Touch only) -->
+        <div id="mobile-joystick" class="absolute bottom-40 left-1/2 -translate-x-1/2 z-20 flex-col items-center gap-2 hidden">
+            <button id="btn-up" class="w-12 h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/70 active:bg-white/30 active:text-white transition-all"><i data-lucide="chevron-up" stroke-width="2"></i></button>
+            <div class="flex gap-12">
+                <button id="btn-left" class="w-12 h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/70 active:bg-white/30 active:text-white transition-all"><i data-lucide="chevron-left" stroke-width="2"></i></button>
+                <button id="btn-right" class="w-12 h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/70 active:bg-white/30 active:text-white transition-all"><i data-lucide="chevron-right" stroke-width="2"></i></button>
+            </div>
+            <button id="btn-down" class="w-12 h-12 rounded-full bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center text-white/70 active:bg-white/30 active:text-white transition-all"><i data-lucide="chevron-down" stroke-width="2"></i></button>
+        </div>
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- ARTWORK INFO MODAL                           -->
+    <!-- ============================================ -->
+    <div id="artwork-modal">
+        <div class="modal-inner relative">
+            <button id="modal-close" class="absolute top-4 right-4 w-8 h-8 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/10 text-white/50 hover:text-white transition-all duration-300">
+                <i data-lucide="x" class="w-4 h-4" stroke-width="1.5"></i>
+            </button>
+            <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center mb-5">
+                <i data-lucide="image" class="w-6 h-6 text-blue-400" stroke-width="1.5"></i>
+            </div>
+            <h3 id="modal-title" class="text-xl font-bold tracking-tight text-white mb-2"></h3>
+            <p id="modal-artist" class="text-blue-400 font-medium text-sm mb-1"></p>
+            <p id="modal-year" class="text-white/40 font-light text-sm mb-6"></p>
+            <div class="h-px bg-gradient-to-r from-transparent via-blue-500/20 to-transparent mb-5"></div>
+            <p id="modal-desc" class="text-white/40 font-light text-sm leading-relaxed"></p>
+        </div>
+    </div>
+
+
+    <!-- ============================================ -->
+    <!-- THREE.JS 3D GALLERY                          -->
+    <!-- ============================================ -->
+    <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // ——— Painting Data ———
+    const paintings = [
+        { title:'La Mona Lisa', artist:'Leonardo da Vinci', year:'1503-1519', desc:'Oleo sobre tabla de alamo. La pintura mas famosa del mundo. Museo del Louvre, Paris.', colors:['#2d1f0e','#6b4c2a','#a07840','#c4a35a','#8b7355'], wall:'L', z:-10, w:1.1, h:1.6, img:'assets/img/lamonalisa.jpg' },
+        { title:'La Noche Estrellada', artist:'Vincent van Gogh', year:'1889', desc:'Oleo sobre lienzo. Pintada durante su estancia en el asilo de Saint-Remy-de-Provence. MoMA, Nueva York.', colors:['#0d1b42','#1a3a6e','#2e5dab','#e8c840','#4a82d4'], wall:'L', z:-5, w:2.0, h:1.6, img:'assets/img/lanocheestrellada.jpg' },
+        { title:'El Grito', artist:'Edvard Munch', year:'1893', desc:'Tempera y crayon sobre carton. Icono del arte expresionista. Galeria Nacional, Oslo.', colors:['#1a0a00','#8b2500','#cc4400','#e88c2a','#f0b848'], wall:'L', z:0, w:1.4, h:1.7, img:'assets/img/elgrito.jpg' },
+        { title:'La Joven de la Perla', artist:'Johannes Vermeer', year:'1665', desc:'Oleo sobre lienzo. Conocida como la Mona Lisa del Norte. Museo Mauritshuis, La Haya.', colors:['#0a0f2e','#1a2558','#2a3b7e','#d4b896','#e8d8b8'], wall:'L', z:5, w:1.1, h:1.3, img:'assets/img/lajovendelaperla.jpg' },
+        { title:'La Ronda de Noche', artist:'Rembrandt van Rijn', year:'1642', desc:'Oleo sobre lienzo. La obra mas grande del Siglo de Oro holandes. Rijksmuseum, Amsterdam.', colors:['#0a0808','#2d1f0e','#4a3520','#8b7355','#c4a35a'], wall:'L', z:10, w:2.8, h:2.3, img:'assets/img/larondadenoche.jpg' },
+        { title:'El Nacimiento de Venus', artist:'Sandro Botticelli', year:'1485', desc:'Tempera sobre lienzo. Obra cumbre del Renacimiento italiano. Galeria Uffizi, Florencia.', colors:['#1a3a4a','#4a8898','#78b8c8','#e8c8c8','#f0d8d0'], wall:'R', z:-10, w:2.6, h:1.6, img:'assets/img/elnacimientodevenus.jpg' },
+        { title:'Las Meninas', artist:'Diego Velazquez', year:'1656', desc:'Oleo sobre lienzo. Considerada la obra maestra del Siglo de Oro espanol. Museo del Prado, Madrid.', colors:['#1a1210','#3d2b20','#5a3a28','#887860','#b0a088'], wall:'R', z:-5, w:2.2, h:2.5, img:'assets/img/lasmeninas.jpg' },
+        { title:'La Creacion de Adan', artist:'Miguel Angel', year:'1512', desc:'Fresco en el techo de la Capilla Sixtina. Uno de los frescos mas replicados. Ciudad del Vaticano.', colors:['#c8a878','#d4b896','#96b8d4','#b0c8e0','#e0d0b8'], wall:'R', z:0, w:3.2, h:1.6, img:'assets/img/lacreaciondeadan.jpg' },
+        { title:'Impresion, Sol Naciente', artist:'Claude Monet', year:'1872', desc:'Oleo sobre lienzo. Obra que dio nombre al movimiento impresionista. Museo Marmottan, Paris.', colors:['#1a2a3a','#2a4a68','#d46840','#e08858','#f0a868'], wall:'R', z:5, w:1.8, h:1.4, img:'assets/img/impresionsolnaciente.jpg' },
+        { title:'El Beso', artist:'Gustav Klimt', year:'1907-1908', desc:'Oleo y pan de oro sobre lienzo. Obra cumbre del Art Nouveau. Belvedere, Viena.', colors:['#1a4a38','#8b7a28','#a09030','#c4a838','#d4b840'], wall:'R', z:10, w:1.8, h:1.8, img:'assets/img/elbeso.jpeg' },
+    ];
+
+    // ——— Procedural Painting Texture ———
+    function createPaintingTexture(title, artist, colors, w, h) {
+        const isLand = w > h;
+        const cw = isLand ? 640 : 512;
+        const ch = isLand ? 512 : 640;
+        const canvas = document.createElement('canvas');
+        canvas.width = cw; canvas.height = ch;
+        const ctx = canvas.getContext('2d');
+
+        // Multi-gradient background
+        const g = ctx.createLinearGradient(0, 0, cw * 0.3, ch);
+        colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, cw, ch);
+
+        // Secondary diagonal gradient for depth
+        const g2 = ctx.createLinearGradient(cw, 0, 0, ch);
+        colors.slice().reverse().forEach((c, i) => g2.addColorStop(i / (colors.length - 1), c));
+        ctx.globalAlpha = 0.3;
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.globalAlpha = 1;
+
+        // Brush-stroke texture
+        for (let i = 0; i < 180; i++) {
+            ctx.globalAlpha = 0.035;
+            ctx.fillStyle = colors[Math.floor(Math.random() * colors.length)];
+            const bx = Math.random() * cw;
+            const by = Math.random() * ch * 0.85;
+            ctx.save();
+            ctx.translate(bx, by);
+            ctx.rotate((Math.random() - 0.5) * 0.4);
+            ctx.fillRect(0, 0, Math.random() * 80 + 20, Math.random() * 12 + 4);
+            ctx.restore();
+        }
+        ctx.globalAlpha = 1;
+
+        // Dark gradient at bottom for text legibility
+        const tg = ctx.createLinearGradient(0, ch * 0.72, 0, ch);
+        tg.addColorStop(0, 'rgba(0,0,0,0)');
+        tg.addColorStop(1, 'rgba(0,0,0,0.55)');
+        ctx.fillStyle = tg;
+        ctx.fillRect(0, ch * 0.72, cw, ch * 0.28);
+
+        // Title
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.font = `bold ${Math.floor(cw * 0.042)}px Inter, system-ui, sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.fillText(title, cw / 2, ch - cw * 0.075);
+
+        // Artist
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        ctx.font = `${Math.floor(cw * 0.03)}px Inter, system-ui, sans-serif`;
+        ctx.fillText(artist, cw / 2, ch - cw * 0.035);
+
+        const tex = new THREE.CanvasTexture(canvas);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+    }
+
+    // ——— Branding Texture ———
+    function createBrandingTexture() {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 512;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 1024, 512);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 150px Inter, system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('MUSA', 512, 256);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+    }
+
+    function createLabelTexture(title, artist) {
+        const c = document.createElement('canvas');
+        c.width = 1024; c.height = 256;
+        const ctx = c.getContext('2d');
+        ctx.clearRect(0, 0, 1024, 256);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 80px Inter, system-ui, sans-serif';
+        ctx.fillText(title, 512, 100);
+        ctx.fillStyle = '#aaaaaa';
+        ctx.font = '55px Inter, system-ui, sans-serif';
+        ctx.fillText(artist, 512, 180);
+        const tex = new THREE.CanvasTexture(c);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        return tex;
+    }
+
+    // ——— Scene Setup ———
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x030810);
+    scene.fog = new THREE.FogExp2(0x050a18, 0.012);
+
+    const camera = new THREE.PerspectiveCamera(60, 16 / 9, 0.1, 120);
+    camera.position.set(0, 1.6, 12);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 2.8;
+    renderer.shadowMap.enabled = false;
+
+    const container = document.getElementById('gallery-canvas-container');
+    container.appendChild(renderer.domElement);
+
+    function resizeRenderer() {
+        const parent = renderer.domElement.parentElement;
+        if (!parent) return;
+        const w = parent.clientWidth;
+        const h = parent.clientHeight;
+        renderer.setSize(w, h);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+    }
+    resizeRenderer();
+    new ResizeObserver(resizeRenderer).observe(container);
+
+    // ——— Controls ———
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.target.set(0, 1.6, 0);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.06;
+    controls.autoRotate = true;
+    controls.autoRotateSpeed = 0.35;
+    controls.maxPolarAngle = Math.PI * 0.8;
+    controls.minPolarAngle = Math.PI * 0.2;
+    controls.enablePan = false;
+    controls.minDistance = 2;
+    controls.maxDistance = 25;
+    controls.enableZoom = false;
+
+    // =============================================
+    // PREMIUM GALLERY ARCHITECTURE
+    // =============================================
+
+    // Gallery dimensions: 30m long (Z), 15m wide (X), 7m tall (Y)
+    const GL = 35;   // gallery length (Z axis)
+    const GW = 16;   // gallery width (X axis)
+    const GH = 7;    // gallery height (Y axis)
+    const HALF_L = GL / 2;
+    const HALF_W = GW / 2;
+    const WT = 0.15; // wall thickness
+
+    // ——— Materials ———
+    const matWall = new THREE.MeshStandardMaterial({ color: 0x0a192f, roughness: 0.92, metalness: 0.02 });
+    const matFloor = new THREE.MeshStandardMaterial({ color: 0x3a3a4a, metalness: 0.88, roughness: 0.08 });
+    const matCeiling = new THREE.MeshStandardMaterial({ color: 0x1a1a28, roughness: 0.95, metalness: 0.0 });
+    const matMolding = new THREE.MeshStandardMaterial({ color: 0x0d1f3a, roughness: 0.6, metalness: 0.15 });
+    const matBaseboard = new THREE.MeshStandardMaterial({ color: 0x0b1628, metalness: 0.5, roughness: 0.25 });
+    const matColumn = new THREE.MeshStandardMaterial({ color: 0x2a1508, roughness: 0.6, metalness: 0.08 });
+    const matColumnCap = new THREE.MeshStandardMaterial({ color: 0x3b1e0a, roughness: 0.45, metalness: 0.15 });
+    const matFrame = new THREE.MeshStandardMaterial({ color: 0xb8860b, metalness: 0.65, roughness: 0.3 });
+    const matFrameInner = new THREE.MeshStandardMaterial({ color: 0x8b6914, metalness: 0.5, roughness: 0.4 });
+    const matBoard = new THREE.MeshStandardMaterial({ color: 0xf0ebe0, roughness: 0.9 });
+    const matBench = new THREE.MeshStandardMaterial({ color: 0x1a1a22, roughness: 0.35, metalness: 0.4 });
+    const matBenchLeg = new THREE.MeshStandardMaterial({ color: 0x111118, metalness: 0.5, roughness: 0.25 });
+    const matSkylight = new THREE.MeshStandardMaterial({
+        color: 0xddeeff, emissive: 0x8899bb, emissiveIntensity: 0.4,
+        transparent: true, opacity: 0.35, side: THREE.DoubleSide
+    });
+    const matSkylightFrame = new THREE.MeshStandardMaterial({ color: 0x1a2030, metalness: 0.6, roughness: 0.3 });
+
+    // ——— Floor (mármol pulido) ———
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(GW, GL), matFloor);
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+
+
+    // ——— Ceiling ———
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(GW, GL), matCeiling);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = GH;
+    scene.add(ceiling);
+
+    // ——— Walls ———
+    // Left wall
+    const wallL = new THREE.Mesh(new THREE.BoxGeometry(WT, GH, GL), matWall);
+    wallL.position.set(-HALF_W - WT / 2, GH / 2, 0);
+    wallL.receiveShadow = true;
+    scene.add(wallL);
+
+    // Right wall
+    const wallR = new THREE.Mesh(new THREE.BoxGeometry(WT, GH, GL), matWall);
+    wallR.position.set(HALF_W + WT / 2, GH / 2, 0);
+    wallR.receiveShadow = true;
+    scene.add(wallR);
+
+    // Back wall
+    const wallBack = new THREE.Mesh(new THREE.BoxGeometry(GW + WT * 2, GH, WT), matWall);
+    wallBack.position.set(0, GH / 2, -HALF_L - WT / 2);
+    scene.add(wallBack);
+
+    // Front wall (with entrance gap)
+    const fwSide = (GW - 4) / 2;
+    const fwL = new THREE.Mesh(new THREE.BoxGeometry(fwSide, GH, WT), matWall);
+    fwL.position.set(-(GW - fwSide) / 2, GH / 2, HALF_L + WT / 2);
+    scene.add(fwL);
+    const fwR = new THREE.Mesh(new THREE.BoxGeometry(fwSide, GH, WT), matWall);
+    fwR.position.set((GW - fwSide) / 2, GH / 2, HALF_L + WT / 2);
+    scene.add(fwR);
+    // Lintel above entrance
+    const fwTop = new THREE.Mesh(new THREE.BoxGeometry(4, 1.5, WT), matWall);
+    fwTop.position.set(0, GH - 0.75, HALF_L + WT / 2);
+    scene.add(fwTop);
+
+    // ——— Baseboards (zócalos elegantes) ———
+    const bbH = 0.18, bbD = 0.04;
+    // Left baseboard
+    const bbL = new THREE.Mesh(new THREE.BoxGeometry(bbD, bbH, GL), matBaseboard);
+    bbL.position.set(-HALF_W + bbD / 2, bbH / 2, 0);
+    scene.add(bbL);
+    // Right baseboard
+    const bbR = new THREE.Mesh(new THREE.BoxGeometry(bbD, bbH, GL), matBaseboard);
+    bbR.position.set(HALF_W - bbD / 2, bbH / 2, 0);
+    scene.add(bbR);
+    // Back baseboard
+    const bbBack = new THREE.Mesh(new THREE.BoxGeometry(GW, bbH, bbD), matBaseboard);
+    bbBack.position.set(0, bbH / 2, -HALF_L + bbD / 2);
+    scene.add(bbBack);
+
+    // ——— Crown Molding (moldura superior) ———
+    const cmH = 0.15, cmD = 0.08;
+    const cmMat = matMolding;
+    // Left crown
+    const cmL = new THREE.Mesh(new THREE.BoxGeometry(cmD, cmH, GL), cmMat);
+    cmL.position.set(-HALF_W + cmD / 2, GH - cmH / 2, 0);
+    scene.add(cmL);
+    // Right crown
+    const cmR = new THREE.Mesh(new THREE.BoxGeometry(cmD, cmH, GL), cmMat);
+    cmR.position.set(HALF_W - cmD / 2, GH - cmH / 2, 0);
+    scene.add(cmR);
+    // Back crown
+    const cmBack = new THREE.Mesh(new THREE.BoxGeometry(GW, cmH, cmD), cmMat);
+    cmBack.position.set(0, GH - cmH / 2, -HALF_L + cmD / 2);
+    scene.add(cmBack);
+
+    // ——— Columns (pilares chocolate oscuro entre obras) ———
+    // Paintings at z: -10, -5, 0, 5, 10  →  Columns between them
+    const colPositions = [-13, -7.5, -2.5, 2.5, 7.5, 13];
+    const colW = 0.4, colD = 0.4;
+
+    colPositions.forEach(cz => {
+        [-1, 1].forEach(side => {
+            const cx = side * (HALF_W - 0.6);
+
+            // Column shaft (full height, floor to ceiling)
+            const shaft = new THREE.Mesh(
+                new THREE.BoxGeometry(colW, GH, colD, 1, 1, 1),
+                matColumn
+            );
+            shaft.position.set(cx, GH / 2, cz);
+            scene.add(shaft);
+
+            // Capital (top ornament)
+            const cap = new THREE.Mesh(
+                new THREE.BoxGeometry(colW + 0.12, 0.25, colD + 0.12),
+                matColumnCap
+            );
+            cap.position.set(cx, GH - 0.13, cz);
+            scene.add(cap);
+
+            // Base plinth (at floor level)
+            const base = new THREE.Mesh(
+                new THREE.BoxGeometry(colW + 0.15, 0.15, colD + 0.15),
+                matColumnCap
+            );
+            base.position.set(cx, 0.075, cz);
+            scene.add(base);
+        });
+    });
+
+    // ——— Skylights (tragaluces) ———
+    [-8, 0, 8].forEach(sz => {
+        // Skylight glass panel
+        const skyGlass = new THREE.Mesh(
+            new THREE.PlaneGeometry(4, 6, 1, 1),
+            matSkylight
+        );
+        skyGlass.rotation.x = Math.PI / 2;
+        skyGlass.position.set(0, GH - 0.02, sz);
+        scene.add(skyGlass);
+
+        // Skylight frame (4 sides)
+        const sfW = 4, sfL = 6, sfT = 0.1;
+        [
+            [0, GH - 0.01, sz - sfL / 2, sfW + sfT * 2, sfT, sfT],
+            [0, GH - 0.01, sz + sfL / 2, sfW + sfT * 2, sfT, sfT],
+            [-sfW / 2, GH - 0.01, sz, sfT, sfT, sfL],
+            [sfW / 2, GH - 0.01, sz, sfT, sfT, sfL],
+        ].forEach(([fx, fy, fz, fw, fh, fd]) => {
+            const frame = new THREE.Mesh(
+                new THREE.BoxGeometry(fw, fh, fd),
+                matSkylightFrame
+            );
+            frame.position.set(fx, fy, fz);
+            scene.add(frame);
+        });
+
+        // Cross bars
+        const crossBar = new THREE.Mesh(
+            new THREE.BoxGeometry(sfW, 0.04, 0.04),
+            matSkylightFrame
+        );
+        crossBar.position.set(0, GH - 0.01, sz);
+        scene.add(crossBar);
+        const crossBar2 = new THREE.Mesh(
+            new THREE.BoxGeometry(0.04, 0.04, sfL),
+            matSkylightFrame
+        );
+        crossBar2.position.set(0, GH - 0.01, sz);
+        scene.add(crossBar2);
+    });
+
+    // ——— Museum Benches (bancos elegantes) ———
+    [-9, -3, 3, 9].forEach(bz => {
+        const benchGrp = new THREE.Group();
+
+        // Seat
+        const seat = new THREE.Mesh(
+            new THREE.BoxGeometry(2.8, 0.06, 0.55),
+            matBench
+        );
+        seat.position.y = 0.46;
+        seat.castShadow = true;
+        benchGrp.add(seat);
+
+        // Legs (4 patas elegantes)
+        [[-1.2, -0.2], [-1.2, 0.2], [1.2, -0.2], [1.2, 0.2]].forEach(([lx, lz]) => {
+            const leg = new THREE.Mesh(
+                new THREE.BoxGeometry(0.06, 0.46, 0.06),
+                matBenchLeg
+            );
+            leg.position.set(lx, 0.23, lz);
+            leg.castShadow = true;
+            benchGrp.add(leg);
+        });
+
+        // Cross support
+        const support = new THREE.Mesh(
+            new THREE.BoxGeometry(2.4, 0.04, 0.04),
+            matBenchLeg
+        );
+        support.position.set(0, 0.15, 0);
+        benchGrp.add(support);
+
+        benchGrp.position.set(0, 0, bz);
+        scene.add(benchGrp);
+    });
+
+    // ——— MUSA Branding on back wall ———
+    const brandTex = createBrandingTexture();
+    const brandPlane = new THREE.Mesh(
+        new THREE.PlaneGeometry(6, 3),
+        new THREE.MeshStandardMaterial({
+            map: brandTex, transparent: true,
+            emissive: 0xffffff, emissiveIntensity: 0.15
+        })
+    );
+    brandPlane.position.set(0, 4.5, -HALF_L + 0.1);
+    scene.add(brandPlane);
+
+    // ——— LIGHTING (Iluminación dramática + brillante) ———
+
+    // Ambient: tono cálido más fuerte
+    scene.add(new THREE.AmbientLight(0x334466, 4.0));
+
+    // Hemisphere: blanco/azul, alta intensidad
+    const hemiLight = new THREE.HemisphereLight(0xddeeff, 0x223344, 3.0);
+    hemiLight.position.set(0, 10, 0);
+    scene.add(hemiLight);
+
+    // Skylight glow (luz fuerte desde tragaluces)
+    [-8, 0, 8].forEach(sz => {
+        const skyLight = new THREE.PointLight(0xeef4ff, 5, 25, 1);
+        skyLight.position.set(0, GH - 0.3, sz);
+        scene.add(skyLight);
+    });
+
+    // Ceiling fill lights a lo largo del pasillo
+    [-14, -7, 0, 7, 14].forEach(fz => {
+        const cFill = new THREE.PointLight(0xdde8ff, 2.5, 20, 1);
+        cFill.position.set(0, GH - 0.5, fz);
+        scene.add(cFill);
+    });
+
+    // Branding spot
+    const brandSpot = new THREE.SpotLight(0xfff8e1, 6, 14, Math.PI * 0.25, 0.5, 1);
+    brandSpot.position.set(0, 6, -HALF_L + 4);
+    brandSpot.target.position.set(0, 4.5, -HALF_L);
+    scene.add(brandSpot);
+    scene.add(brandSpot.target);
+
+    // ——— Per-painting POINT LIGHTS (más eficientes que SpotLights) ———
+    paintings.forEach(p => {
+        const lx = p.wall === 'L' ? -HALF_W + 2 : HALF_W - 2;
+        const paintLight = new THREE.PointLight(0xfffae6, 5, 8, 1.5);
+        paintLight.position.set(lx, 4.5, p.z);
+        scene.add(paintLight);
+    });
+
+    // ——— Create Paintings (imagen directa en la pared, sin marco 3D) ———
+    const clickable = [];
+    const texLoader = new THREE.TextureLoader();
+
+    paintings.forEach(p => {
+        const grp = new THREE.Group();
+        const x = p.wall === 'L' ? -HALF_W + 0.08 : HALF_W - 0.08;
+        const rotY = p.wall === 'L' ? Math.PI / 2 : -Math.PI / 2;
+        const y = (p.h > 2) ? 2.6 : 2.8;
+        grp.position.set(x, y, p.z);
+        grp.rotation.y = rotY;
+
+        // Thin gold border (just a flat frame outline)
+        const borderW = 0.06;
+        const frameMat2 = matFrame;
+
+        const bTop = new THREE.Mesh(new THREE.BoxGeometry(p.w + borderW * 2, borderW, 0.02), frameMat2);
+        bTop.position.set(0, p.h / 2 + borderW / 2, 0);
+        grp.add(bTop);
+
+        const bBot = new THREE.Mesh(new THREE.BoxGeometry(p.w + borderW * 2, borderW, 0.02), frameMat2);
+        bBot.position.set(0, -p.h / 2 - borderW / 2, 0);
+        grp.add(bBot);
+
+        const bLeft = new THREE.Mesh(new THREE.BoxGeometry(borderW, p.h + borderW * 2, 0.02), frameMat2);
+        bLeft.position.set(-p.w / 2 - borderW / 2, 0, 0);
+        grp.add(bLeft);
+
+        const bRight = new THREE.Mesh(new THREE.BoxGeometry(borderW, p.h + borderW * 2, 0.02), frameMat2);
+        bRight.position.set(p.w / 2 + borderW / 2, 0, 0);
+        grp.add(bRight);
+
+        // Painting image (directly on wall)
+        const tex = texLoader.load(p.img);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        const paintMesh = new THREE.Mesh(
+            new THREE.PlaneGeometry(p.w, p.h),
+            new THREE.MeshStandardMaterial({ map: tex, roughness: 0.3, metalness: 0.02 })
+        );
+        paintMesh.position.z = 0.005;
+        paintMesh.userData = { title: p.title, artist: p.artist, year: p.year, desc: p.desc };
+        grp.add(paintMesh);
+        clickable.push(paintMesh);
+
+        // Museum plaque (HIGH RES — 2048x512 canvas, large text)
+        const plaqueCanvas = document.createElement('canvas');
+        plaqueCanvas.width = 2048;
+        plaqueCanvas.height = 512;
+        const plCtx = plaqueCanvas.getContext('2d');
+        plCtx.fillStyle = '#0c1a30';
+        plCtx.fillRect(0, 0, 2048, 512);
+        // Gold thin border on plaque
+        plCtx.strokeStyle = '#b8860b';
+        plCtx.lineWidth = 4;
+        plCtx.strokeRect(20, 20, 2008, 472);
+        // Title
+        plCtx.fillStyle = '#f0f4fa';
+        plCtx.font = 'bold 96px Inter, system-ui, sans-serif';
+        plCtx.textAlign = 'center';
+        plCtx.fillText(p.title, 1024, 200);
+        // Artist + Year
+        plCtx.fillStyle = '#a0b0c8';
+        plCtx.font = '72px Inter, system-ui, sans-serif';
+        plCtx.fillText(p.artist + '  ·  ' + p.year, 1024, 370);
+        const plTex = new THREE.CanvasTexture(plaqueCanvas);
+        plTex.colorSpace = THREE.SRGBColorSpace;
+        plTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+        plTex.minFilter = THREE.LinearMipmapLinearFilter;
+        plTex.magFilter = THREE.LinearFilter;
+
+        // Ensure the geometry perfectly matches the 4:1 aspect ratio of the canvas (2048x512)
+        // Fixed plaque size: 0.88 meters wide by 0.22 meters high
+        const plaque = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.88, 0.22),
+            new THREE.MeshStandardMaterial({ map: plTex, roughness: 0.4, metalness: 0.2 })
+        );
+        plaque.position.set(0, -(p.h / 2) - 0.25, 0.005);
+        grp.add(plaque);
+
+        scene.add(grp);
+    });
+
+    // ——— Raycasting / Click Interaction ———
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    const modal = document.getElementById('artwork-modal');
+
+    renderer.domElement.addEventListener('click', (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        const hits = raycaster.intersectObjects(clickable);
+        if (hits.length > 0) {
+            const d = hits[0].object.userData;
+            document.getElementById('modal-title').textContent = d.title;
+            document.getElementById('modal-artist').textContent = d.artist;
+            document.getElementById('modal-year').textContent = d.year;
+            document.getElementById('modal-desc').textContent = d.desc;
+            modal.classList.add('active');
+        }
+    });
+
+    // Hover cursor
+    renderer.domElement.addEventListener('mousemove', (e) => {
+        const rect = renderer.domElement.getBoundingClientRect();
+        mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(mouse, camera);
+        renderer.domElement.style.cursor = raycaster.intersectObjects(clickable).length > 0 ? 'pointer' : 'grab';
+    });
+
+    // Modal close
+    document.getElementById('modal-close').addEventListener('click', () => modal.classList.remove('active'));
+    modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('active'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') modal.classList.remove('active'); });
+
+    // ——— Fullscreen Mode ———
+    let isFullscreen = false;
+    const fsOverlay = document.getElementById('gallery-fullscreen');
+    const fsTarget = document.getElementById('gallery-fullscreen-target');
+    const heroWrapper = document.getElementById('gallery-canvas-container');
+    const fsInstructions = document.getElementById('fs-instructions');
+
+    function enterFullscreen() {
+        isFullscreen = true;
+        fsOverlay.classList.add('active');
+        fsTarget.appendChild(renderer.domElement);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        controls.autoRotate = false;
+        controls.enableZoom = false; // Disable zooming (prevents flying via scroll)
+        controls.enablePan = false;  // Disable panning (prevents moving up/down via right click)
+        controls.minDistance = 0.1;  // Allow WASD to push target closely
+        controls.maxDistance = 2;    // Keep target close for FPS feel
+        document.body.style.overflow = 'hidden';
+        // Detect touch screen
+        const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+        if (isTouch) {
+            document.getElementById('mobile-joystick').classList.remove('hidden');
+            document.getElementById('mobile-joystick').classList.add('flex');
+            fsInstructions.innerHTML = '<div class="flex items-center gap-3 px-5 py-3 bg-black/60 backdrop-blur-md border border-white/10 rounded-full w-max"><span class="text-xs text-white/60">Usa las flechas para caminar</span></div>';
+        }
+
+        // Show instructions briefly
+        fsInstructions.style.opacity = '1';
+        setTimeout(() => { fsInstructions.style.opacity = '0'; }, 8000);
+        // Re-init Lucide for new icons
+        lucide.createIcons();
+    }
+
+    function exitFullscreen() {
+        isFullscreen = false;
+        fsOverlay.classList.remove('active');
+        heroWrapper.appendChild(renderer.domElement);
+        resizeRenderer();
+        controls.autoRotate = true;
+        controls.enableZoom = false;
+        controls.enablePan = false;
+        controls.minDistance = 2;
+        controls.maxDistance = 20;
+        document.body.style.overflow = '';
+        // Reset camera
+        camera.position.set(0, 1.6, 12);
+        controls.target.set(0, 1.6, 0);
+    }
+
+    document.getElementById('btn-enter-fullscreen').addEventListener('click', enterFullscreen);
+    document.getElementById('btn-exit-fullscreen').addEventListener('click', exitFullscreen);
+    // Also exit fullscreen on CTA click
+    document.getElementById('cta-boletos-fs').addEventListener('click', (e) => {
+        e.preventDefault();
+        exitFullscreen();
+        document.getElementById('precios').scrollIntoView({ behavior: 'smooth' });
+    });
+
+    // ——— WASD Movement (fullscreen only) ———
+    const moveState = { forward: false, backward: false, left: false, right: false };
+    document.addEventListener('keydown', (e) => {
+        if (!isFullscreen) return;
+        switch (e.code) {
+            case 'KeyW': case 'ArrowUp': moveState.forward = true; break;
+            case 'KeyS': case 'ArrowDown': moveState.backward = true; break;
+            case 'KeyA': case 'ArrowLeft': moveState.left = true; break;
+            case 'KeyD': case 'ArrowRight': moveState.right = true; break;
+            case 'Escape': exitFullscreen(); break;
+        }
+    });
+    document.addEventListener('keyup', (e) => {
+        switch (e.code) {
+            case 'KeyW': case 'ArrowUp': moveState.forward = false; break;
+            case 'KeyS': case 'ArrowDown': moveState.backward = false; break;
+            case 'KeyA': case 'ArrowLeft': moveState.left = false; break;
+            case 'KeyD': case 'ArrowRight': moveState.right = false; break;
+        }
+    });
+
+    // ——— Resize handler for fullscreen ———
+    window.addEventListener('resize', () => {
+        if (isFullscreen) {
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            camera.aspect = window.innerWidth / window.innerHeight;
+            camera.updateProjectionMatrix();
+        }
+    });
+
+    // ——— Mobile On-Screen Controls ———
+    const addTouchControl = (id, key) => {
+        const btn = document.getElementById(id);
+        const start = (e) => { e.preventDefault(); moveState[key] = true; };
+        const end = (e) => { e.preventDefault(); moveState[key] = false; };
+        btn.addEventListener('touchstart', start, { passive: false });
+        btn.addEventListener('touchend', end, { passive: false });
+        btn.addEventListener('mousedown', start);
+        btn.addEventListener('mouseup', end);
+        btn.addEventListener('mouseleave', end);
+    };
+    addTouchControl('btn-up', 'forward');
+    addTouchControl('btn-down', 'backward');
+    addTouchControl('btn-left', 'left');
+    addTouchControl('btn-right', 'right');
+
+    // ——— Animation Loop ———
+    const moveDir = new THREE.Vector3();
+    const sideDir = new THREE.Vector3();
+    const upVec = new THREE.Vector3(0, 1, 0);
+
+    function animate() {
+        requestAnimationFrame(animate);
+
+        // WASD movement in fullscreen
+        if (isFullscreen) {
+            const speed = 0.08;
+            camera.getWorldDirection(moveDir);
+            moveDir.y = 0; moveDir.normalize();
+            sideDir.crossVectors(moveDir, upVec).normalize();
+
+            let dx = 0, dz = 0;
+            if (moveState.forward) { dx += moveDir.x * speed; dz += moveDir.z * speed; }
+            if (moveState.backward) { dx -= moveDir.x * speed; dz -= moveDir.z * speed; }
+            if (moveState.left) { dx -= sideDir.x * speed; dz -= sideDir.z * speed; }
+            if (moveState.right) { dx += sideDir.x * speed; dz += sideDir.z * speed; }
+
+            if (dx !== 0 || dz !== 0) {
+                // Calculate proposed new camera position
+                const nextX = camera.position.x + dx;
+                const nextZ = camera.position.z + dz;
+
+                // Clamp proposed position to room bounds
+                const marginX = 2.5;
+                const marginZ = 2.5;
+                const clampedX = Math.max(-(HALF_W - marginX), Math.min(HALF_W - marginX, nextX));
+                const clampedZ = Math.max(-(HALF_L - marginZ), Math.min(HALF_L - marginZ, nextZ));
+
+                // Calculate actual allowed delta
+                const actualDx = clampedX - camera.position.x;
+                const actualDz = clampedZ - camera.position.z;
+
+                // Apply EXACT SAME delta to both camera and target to prevent spinning
+                camera.position.x += actualDx;
+                camera.position.z += actualDz;
+                controls.target.x += actualDx;
+                controls.target.z += actualDz;
+            }
+
+            // Strictly lock height to prevent flying
+            camera.position.y = 1.6;
+            controls.target.y = 1.6;
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+    }
+    animate();
+
+    </script>
+
+    <!-- ============================================ -->
+    <!-- ROBOT 3D SHOWROOM SCRIPT                     -->
+    <!-- ============================================ -->
+    <script type="module">
+        import * as THREE from 'three';
+        import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+        const robotContainer = document.getElementById('robot-canvas-container');
+        if (robotContainer) {
+            // ——— Scene ———
+            const rScene = new THREE.Scene();
+            rScene.background = new THREE.Color(0x050510);
+            rScene.fog = new THREE.FogExp2(0x050510, 0.045);
+
+            // ——— Camera ———
+            const rCamera = new THREE.PerspectiveCamera(50, robotContainer.clientWidth / robotContainer.clientHeight, 0.1, 100);
+            rCamera.position.set(2.5, 2.8, 4.5);
+
+            // ——— Renderer ———
+            const rRenderer = new THREE.WebGLRenderer({ antialias: true });
+            rRenderer.setSize(robotContainer.clientWidth, robotContainer.clientHeight);
+            rRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+            rRenderer.toneMapping = THREE.ACESFilmicToneMapping;
+            rRenderer.toneMappingExposure = 1.8;
+            rRenderer.shadowMap.enabled = true;
+            rRenderer.shadowMap.type = THREE.PCFSoftShadowMap;
+            robotContainer.appendChild(rRenderer.domElement);
+
+            // ——— OrbitControls (360° interactivo) ———
+            const rControls = new OrbitControls(rCamera, rRenderer.domElement);
+            rControls.target.set(0, 1.6, 0);
+            rControls.enableDamping = true;
+            rControls.dampingFactor = 0.06;
+            rControls.autoRotate = true;
+            rControls.autoRotateSpeed = 1.0;
+            rControls.maxPolarAngle = Math.PI * 0.78;
+            rControls.minPolarAngle = Math.PI * 0.12;
+            rControls.enablePan = false;
+            rControls.minDistance = 2.5;
+            rControls.maxDistance = 8;
+
+            // ——— Materials Library ———
+            const matWhite = new THREE.MeshStandardMaterial({ color: 0xeaeef2, roughness: 0.35, metalness: 0.05 });
+            const matDarkGray = new THREE.MeshStandardMaterial({ color: 0x2a2d35, roughness: 0.4, metalness: 0.15 });
+            const matNavy = new THREE.MeshStandardMaterial({ color: 0x1a2040, roughness: 0.3, metalness: 0.2 });
+            const matLedBlue = new THREE.MeshStandardMaterial({
+                color: 0x44aaff, emissive: 0x2288ff, emissiveIntensity: 3.0,
+                metalness: 1, roughness: 0, transparent: true, opacity: 0.9
+            });
+            const matEyeBlue = new THREE.MeshStandardMaterial({
+                color: 0x0088ff, emissive: 0x0066dd, emissiveIntensity: 2.5,
+                metalness: 0.8, roughness: 0.1
+            });
+            const matEyeLens = new THREE.MeshStandardMaterial({
+                color: 0x111111, emissive: 0x003366, emissiveIntensity: 0.5,
+                metalness: 0.9, roughness: 0.05
+            });
+            const matScreen = new THREE.MeshStandardMaterial({
+                color: 0x0a1832, emissive: 0x0a2040, emissiveIntensity: 0.8,
+                metalness: 0.3, roughness: 0.1
+            });
+            const matScreenBezel = new THREE.MeshStandardMaterial({ color: 0x1a1a22, roughness: 0.3, metalness: 0.4 });
+
+            // ——— Robot Group ———
+            const robotGroup = new THREE.Group();
+
+            // ============ BASE SECTION ============
+            // Base inferior (gris oscuro, forma de puck ancho)
+            const baseBottom = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.72, 0.75, 0.18, 48),
+                matDarkGray
+            );
+            baseBottom.position.y = 0.09;
+            baseBottom.castShadow = true;
+            robotGroup.add(baseBottom);
+
+            // Base superior (blanca, ligeramente más pequeña)
+            const baseTop = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.68, 0.72, 0.22, 48),
+                matWhite.clone()
+            );
+            baseTop.position.y = 0.29;
+            baseTop.castShadow = true;
+            robotGroup.add(baseTop);
+
+            // Franja oscura en la unión de la base
+            const baseStripe = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.73, 0.73, 0.03, 48),
+                matNavy
+            );
+            baseStripe.position.y = 0.19;
+            robotGroup.add(baseStripe);
+
+            // LED Ring (anillo azul luminoso en la base inferior)
+            const ledRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.74, 0.015, 16, 96),
+                matLedBlue
+            );
+            ledRing.rotation.x = -Math.PI / 2;
+            ledRing.position.y = 0.02;
+            robotGroup.add(ledRing);
+
+            // Sensor frontal en la base (pequeño rectángulo oscuro)
+            const baseSensor = new THREE.Mesh(
+                new THREE.BoxGeometry(0.12, 0.06, 0.04),
+                matDarkGray
+            );
+            baseSensor.position.set(0, 0.14, 0.72);
+            robotGroup.add(baseSensor);
+
+            // Indicador LED pequeño en la base
+            const baseLed = new THREE.Mesh(
+                new THREE.SphereGeometry(0.015, 12, 12),
+                matLedBlue
+            );
+            baseLed.position.set(0.15, 0.14, 0.72);
+            robotGroup.add(baseLed);
+
+            // ============ DISCO INTERMEDIO ============
+            // Plato de conexión entre base y columna
+            const discPlate = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.35, 0.42, 0.08, 48),
+                matWhite.clone()
+            );
+            discPlate.position.y = 0.44;
+            discPlate.castShadow = true;
+            robotGroup.add(discPlate);
+
+            // Anillo decorativo del disco
+            const discRing = new THREE.Mesh(
+                new THREE.TorusGeometry(0.38, 0.008, 12, 64),
+                matNavy
+            );
+            discRing.rotation.x = -Math.PI / 2;
+            discRing.position.y = 0.48;
+            robotGroup.add(discRing);
+
+            // ============ COLUMNA / TORSO ============
+            // Columna principal (cilindro blanco, se estrecha hacia arriba)
+            const torso = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.12, 0.18, 1.4, 32),
+                matWhite.clone()
+            );
+            torso.position.y = 1.18;
+            torso.castShadow = true;
+            robotGroup.add(torso);
+
+            // Texto "MUSA" en el torso (canvas texture)
+            const torsoLabelCanvas = document.createElement('canvas');
+            torsoLabelCanvas.width = 256;
+            torsoLabelCanvas.height = 512;
+            const torsoCtx = torsoLabelCanvas.getContext('2d');
+            torsoCtx.clearRect(0, 0, 256, 512);
+            torsoCtx.fillStyle = '#8899aa';
+            torsoCtx.font = 'bold 42px Inter, system-ui, sans-serif';
+            torsoCtx.textAlign = 'center';
+            torsoCtx.fillText('MUSA', 128, 200);
+            const torsoLabelTex = new THREE.CanvasTexture(torsoLabelCanvas);
+            torsoLabelTex.colorSpace = THREE.SRGBColorSpace;
+
+            const torsoLabel = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.155, 0.175, 0.6, 32, 1, true, -0.6, 1.2),
+                new THREE.MeshStandardMaterial({
+                    map: torsoLabelTex, transparent: true, roughness: 0.35, metalness: 0.05
+                })
+            );
+            torsoLabel.position.y = 1.0;
+            robotGroup.add(torsoLabel);
+
+            // ============ PANTALLA / TABLET ============
+            const screenGroup = new THREE.Group();
+
+            // Bezel (marco de la pantalla)
+            const bezel = new THREE.Mesh(
+                new THREE.BoxGeometry(0.85, 0.55, 0.04),
+                matScreenBezel
+            );
+            bezel.castShadow = true;
+            screenGroup.add(bezel);
+
+            // Pantalla interior (con textura canvas)
+            const screenCanvas = document.createElement('canvas');
+            screenCanvas.width = 512;
+            screenCanvas.height = 320;
+            const sCtx = screenCanvas.getContext('2d');
+
+            // Fondo oscuro con gradiente
+            const sGrad = sCtx.createLinearGradient(0, 0, 512, 320);
+            sGrad.addColorStop(0, '#0a1832');
+            sGrad.addColorStop(1, '#0d2248');
+            sCtx.fillStyle = sGrad;
+            sCtx.fillRect(0, 0, 512, 320);
+
+            // Texto "MUSA"
+            sCtx.fillStyle = '#ffffff';
+            sCtx.font = 'bold 64px Inter, system-ui, sans-serif';
+            sCtx.textAlign = 'center';
+            sCtx.fillText('MUSA', 256, 120);
+
+            // Subtítulo
+            sCtx.fillStyle = '#6699cc';
+            sCtx.font = '22px Inter, system-ui, sans-serif';
+            sCtx.fillText('YOUR SMART', 256, 160);
+            sCtx.fillText('MUSEUM ASSISTANT', 256, 188);
+
+            // Botón "Start Guide"
+            const btnW = 180, btnH = 40, btnX = 256 - btnW / 2, btnY = 220;
+            sCtx.strokeStyle = '#3388ff';
+            sCtx.lineWidth = 2;
+            sCtx.beginPath();
+            sCtx.roundRect(btnX, btnY, btnW, btnH, 20);
+            sCtx.stroke();
+            sCtx.fillStyle = '#44aaff';
+            sCtx.font = '20px Inter, system-ui, sans-serif';
+            sCtx.fillText('Start Guide  ▶', 256, 247);
+
+            const screenTex = new THREE.CanvasTexture(screenCanvas);
+            screenTex.colorSpace = THREE.SRGBColorSpace;
+
+            const screenFace = new THREE.Mesh(
+                new THREE.PlaneGeometry(0.78, 0.48),
+                new THREE.MeshStandardMaterial({
+                    map: screenTex, emissive: 0x112244, emissiveIntensity: 1.2,
+                    roughness: 0.1, metalness: 0.1
+                })
+            );
+            screenFace.position.z = 0.021;
+            screenGroup.add(screenFace);
+
+            // Luz de la pantalla (ilumina hacia fuera)
+            const screenLight = new THREE.PointLight(0x2266cc, 1.5, 3, 2);
+            screenLight.position.set(0, 0, 0.3);
+            screenGroup.add(screenLight);
+
+            // Posicionar la pantalla (inclinada y anclada al torso)
+            screenGroup.position.set(0, 1.65, 0.28);
+            screenGroup.rotation.x = -0.08; // Ligera inclinación hacia atrás
+            robotGroup.add(screenGroup);
+
+            // Brazo de soporte de la pantalla (conecta torso con pantalla)
+            const screenArm = new THREE.Mesh(
+                new THREE.BoxGeometry(0.04, 0.04, 0.18),
+                matNavy
+            );
+            screenArm.position.set(0, 1.65, 0.15);
+            robotGroup.add(screenArm);
+
+            // ============ CUELLO ============
+            const neck = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.06, 0.08, 0.22, 24),
+                matNavy
+            );
+            neck.position.y = 2.0;
+            neck.castShadow = true;
+            robotGroup.add(neck);
+
+            // ============ CABEZA ============
+            const headGroup = new THREE.Group();
+
+            // Cuerpo principal de la cabeza (redondeado)
+            const headBody = new THREE.Mesh(
+                new THREE.CapsuleGeometry(0.15, 0.2, 12, 24),
+                matWhite.clone()
+            );
+            headBody.rotation.z = Math.PI / 2; // Orientar horizontalmente
+            headBody.castShadow = true;
+            headGroup.add(headBody);
+
+
+
+            // Ojo izquierdo (cámara) — anillo exterior
+            const eyeRingL = new THREE.Mesh(
+                new THREE.TorusGeometry(0.06, 0.012, 12, 32),
+                matEyeBlue
+            );
+            eyeRingL.position.set(-0.1, 0, 0.15);
+            headGroup.add(eyeRingL);
+
+            // Ojo izquierdo — lente interior
+            const eyeLensL = new THREE.Mesh(
+                new THREE.SphereGeometry(0.045, 24, 24),
+                matEyeLens
+            );
+            eyeLensL.position.set(-0.1, 0, 0.155);
+            headGroup.add(eyeLensL);
+
+            // Pupila izquierda (punto brillante)
+            const pupilL = new THREE.Mesh(
+                new THREE.SphereGeometry(0.018, 16, 16),
+                matEyeBlue
+            );
+            pupilL.position.set(-0.1, 0, 0.19);
+            headGroup.add(pupilL);
+
+            // Ojo derecho — anillo exterior
+            const eyeRingR = new THREE.Mesh(
+                new THREE.TorusGeometry(0.06, 0.012, 12, 32),
+                matEyeBlue
+            );
+            eyeRingR.position.set(0.1, 0, 0.15);
+            headGroup.add(eyeRingR);
+
+            // Ojo derecho — lente interior
+            const eyeLensR = new THREE.Mesh(
+                new THREE.SphereGeometry(0.045, 24, 24),
+                matEyeLens
+            );
+            eyeLensR.position.set(0.1, 0, 0.155);
+            headGroup.add(eyeLensR);
+
+            // Pupila derecha
+            const pupilR = new THREE.Mesh(
+                new THREE.SphereGeometry(0.018, 16, 16),
+                matEyeBlue
+            );
+            pupilR.position.set(0.1, 0, 0.19);
+            headGroup.add(pupilR);
+
+            // Luz de los ojos
+            const eyeLight = new THREE.PointLight(0x3399ff, 2, 3, 2);
+            eyeLight.position.set(0, 0, 0.3);
+            headGroup.add(eyeLight);
+
+            headGroup.position.y = 2.25;
+            robotGroup.add(headGroup);
+
+            // ============ TEXTO "MUSA" EN LA BASE ============
+            const baseLabelCanvas = document.createElement('canvas');
+            baseLabelCanvas.width = 512;
+            baseLabelCanvas.height = 256;
+            const bCtx = baseLabelCanvas.getContext('2d');
+            bCtx.clearRect(0, 0, 512, 256);
+            bCtx.fillStyle = '#667788';
+            bCtx.font = 'bold 52px Inter, system-ui, sans-serif';
+            bCtx.textAlign = 'center';
+            bCtx.fillText('MUSA', 256, 140);
+            const baseLabelTex = new THREE.CanvasTexture(baseLabelCanvas);
+            baseLabelTex.colorSpace = THREE.SRGBColorSpace;
+
+            const baseLabel = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.69, 0.72, 0.2, 48, 1, true, -0.5, 1.0),
+                new THREE.MeshStandardMaterial({
+                    map: baseLabelTex, transparent: true, roughness: 0.35, metalness: 0.05
+                })
+            );
+            baseLabel.position.y = 0.29;
+            robotGroup.add(baseLabel);
+
+            // Posicionar robot completo sobre el pedestal
+            robotGroup.position.y = 0.22;
+            rScene.add(robotGroup);
+
+            // ——— Lighting ———
+            rScene.add(new THREE.AmbientLight(0x222233, 2.0));
+
+            const rHemi = new THREE.HemisphereLight(0x4477cc, 0x111122, 1.8);
+            rScene.add(rHemi);
+
+            // Spot principal
+            const spotMain = new THREE.SpotLight(0xffffff, 10, 15, Math.PI * 0.3, 0.6, 1);
+            spotMain.position.set(0, 7, 3);
+            spotMain.target.position.set(0, 1.5, 0);
+            spotMain.castShadow = true;
+            spotMain.shadow.mapSize.set(1024, 1024);
+            rScene.add(spotMain);
+            rScene.add(spotMain.target);
+
+            // Luces azules traseras
+            const blueBack1 = new THREE.PointLight(0x0066ff, 5, 12, 1.5);
+            blueBack1.position.set(-3, 3, -3);
+            rScene.add(blueBack1);
+
+            const blueBack2 = new THREE.PointLight(0x0044ff, 5, 12, 1.5);
+            blueBack2.position.set(3, 3, -3);
+            rScene.add(blueBack2);
+
+            // Accent laterales
+            const accentL = new THREE.PointLight(0x2288ff, 2, 8, 1.5);
+            accentL.position.set(-3, 1.5, 2);
+            rScene.add(accentL);
+
+            const accentR = new THREE.PointLight(0x2288ff, 2, 8, 1.5);
+            accentR.position.set(3, 1.5, 2);
+            rScene.add(accentR);
+
+            // Underglow
+            const underGlow = new THREE.PointLight(0x3388ff, 4, 5, 1.5);
+            underGlow.position.set(0, 0.05, 0);
+            rScene.add(underGlow);
+
+            // ——— Floor ———
+            const floor = new THREE.Mesh(
+                new THREE.CircleGeometry(8, 64),
+                new THREE.MeshStandardMaterial({ color: 0x080818, metalness: 0.92, roughness: 0.1 })
+            );
+            floor.rotation.x = -Math.PI / 2;
+            floor.position.y = -0.01;
+            floor.receiveShadow = true;
+            rScene.add(floor);
+
+            // ——— Pedestal ———
+            const pedestal = new THREE.Mesh(
+                new THREE.CylinderGeometry(1.3, 1.5, 0.22, 64),
+                new THREE.MeshStandardMaterial({
+                    color: 0x0a1530, metalness: 0.7, roughness: 0.2,
+                    emissive: 0x0033aa, emissiveIntensity: 0.12
+                })
+            );
+            pedestal.position.y = 0.11;
+            pedestal.receiveShadow = true;
+            rScene.add(pedestal);
+
+            // Borde luminoso del pedestal
+            const edgeRing = new THREE.Mesh(
+                new THREE.TorusGeometry(1.4, 0.018, 8, 128),
+                new THREE.MeshStandardMaterial({
+                    color: 0x3388ff, emissive: 0x3388ff, emissiveIntensity: 2.5,
+                    metalness: 1, roughness: 0
+                })
+            );
+            edgeRing.rotation.x = -Math.PI / 2;
+            edgeRing.position.y = 0.23;
+            rScene.add(edgeRing);
+
+            // ——— Holographic Rings ———
+            const holoRings = [];
+            [1.6, 2.2, 2.8].forEach((radius, i) => {
+                const ring = new THREE.Mesh(
+                    new THREE.TorusGeometry(radius, 0.006, 8, 128),
+                    new THREE.MeshStandardMaterial({
+                        color: 0x2266ff, emissive: 0x1155dd, emissiveIntensity: 1.2,
+                        transparent: true, opacity: 0.25, metalness: 1, roughness: 0,
+                        side: THREE.DoubleSide
+                    })
+                );
+                ring.position.y = 0.8 + i * 0.7;
+                ring.rotation.x = Math.PI * 0.4 + i * 0.15;
+                ring.rotation.z = i * 0.3;
+                rScene.add(ring);
+                holoRings.push(ring);
+            });
+
+            // ——— Vertical Light Beams ———
+            const beamMat = new THREE.MeshStandardMaterial({
+                color: 0x3399ff, emissive: 0x3399ff, emissiveIntensity: 1.5,
+                transparent: true, opacity: 0.2
+            });
+            [[1.0, 1.0], [-1.0, 1.0], [1.0, -1.0], [-1.0, -1.0],
+             [1.4, 0], [-1.4, 0], [0, 1.4], [0, -1.4]].forEach(([bx, bz]) => {
+                const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 5, 8), beamMat);
+                beam.position.set(bx, 2.5, bz);
+                rScene.add(beam);
+            });
+
+            // ——— Particles ———
+            const particleCount = 250;
+            const pPositions = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount; i++) {
+                pPositions[i * 3] = (Math.random() - 0.5) * 8;
+                pPositions[i * 3 + 1] = Math.random() * 6;
+                pPositions[i * 3 + 2] = (Math.random() - 0.5) * 8;
+            }
+            const pGeo = new THREE.BufferGeometry();
+            pGeo.setAttribute('position', new THREE.BufferAttribute(pPositions, 3));
+
+            const pCanvas = document.createElement('canvas');
+            pCanvas.width = 32; pCanvas.height = 32;
+            const pCtx = pCanvas.getContext('2d');
+            const grad = pCtx.createRadialGradient(16, 16, 0, 16, 16, 16);
+            grad.addColorStop(0, 'rgba(100,180,255,1)');
+            grad.addColorStop(0.3, 'rgba(50,130,255,0.6)');
+            grad.addColorStop(1, 'rgba(0,50,200,0)');
+            pCtx.fillStyle = grad;
+            pCtx.fillRect(0, 0, 32, 32);
+
+            const particles = new THREE.Points(pGeo, new THREE.PointsMaterial({
+                map: new THREE.CanvasTexture(pCanvas), size: 0.07,
+                transparent: true, opacity: 0.5, blending: THREE.AdditiveBlending,
+                depthWrite: false, sizeAttenuation: true
+            }));
+            rScene.add(particles);
+
+            // ——— Grid ———
+            const gridHelper = new THREE.PolarGridHelper(5, 8, 5, 64, 0x112244, 0x112244);
+            gridHelper.position.y = 0.01;
+            rScene.add(gridHelper);
+
+            // ——— Resize ———
+            function resizeRobot() {
+                if (!robotContainer) return;
+                const w = robotContainer.clientWidth;
+                const h = robotContainer.clientHeight;
+                rRenderer.setSize(w, h);
+                rCamera.aspect = w / h;
+                rCamera.updateProjectionMatrix();
+            }
+            new ResizeObserver(resizeRobot).observe(robotContainer);
+            window.addEventListener('resize', resizeRobot);
+
+            // ——— Animation ———
+            const rClock = new THREE.Clock();
+
+            function animateRobot() {
+                requestAnimationFrame(animateRobot);
+                const t = rClock.getElapsedTime();
+
+                // Robot flotación sutil
+                robotGroup.position.y = 0.22 + Math.sin(t * 1.2) * 0.04;
+
+                // Cabeza mira ligeramente de un lado a otro
+                headGroup.rotation.y = Math.sin(t * 0.6) * 0.3;
+                headGroup.rotation.x = Math.sin(t * 0.4) * 0.06;
+
+                // LEDs de los ojos parpadean suavemente
+                const eyeIntensity = 2.0 + Math.sin(t * 3) * 0.8;
+                matEyeBlue.emissiveIntensity = eyeIntensity;
+
+                // LED base pulso
+                matLedBlue.emissiveIntensity = 2.5 + Math.sin(t * 2) * 1.0;
+
+                // Anillos holográficos rotando
+                holoRings.forEach((ring, i) => {
+                    ring.rotation.z = t * (0.25 + i * 0.12);
+                    ring.rotation.x = Math.PI * 0.4 + Math.sin(t * 0.5 + i) * 0.15;
+                    ring.material.opacity = 0.12 + Math.sin(t * 2 + i * 1.5) * 0.08;
+                });
+
+                // Partículas flotando
+                const posArr = particles.geometry.attributes.position.array;
+                for (let i = 0; i < particleCount; i++) {
+                    posArr[i * 3 + 1] += 0.002 + Math.sin(t + i) * 0.0008;
+                    if (posArr[i * 3 + 1] > 6) posArr[i * 3 + 1] = 0;
+                }
+                particles.geometry.attributes.position.needsUpdate = true;
+
+                // Pedestal glow pulsante
+                underGlow.intensity = 3 + Math.sin(t * 2) * 1.5;
+
+                rControls.update();
+                rRenderer.render(rScene, rCamera);
+            }
+
+            animateRobot();
+        }
+    </script>
+
+</body>
+</html>
